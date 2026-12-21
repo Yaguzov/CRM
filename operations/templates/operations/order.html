@@ -1,0 +1,24 @@
+{% extends "base.html" %}{% block title %}Заказ #{{ order.pk }} · Flower CRM{% endblock %}
+{% block content %}
+<header class="page-head"><div><p class="eyebrow">Продажи</p><h1>Заказ #{{ order.pk }}</h1><p><span class="pill">{{ order.get_status_display }}</span> {{ order.get_delivery_display }}{% if order.due_at %} · {{ order.due_at|date:"d.m.Y H:i" }}{% endif %}</p></div><a class="button secondary" href="{% url 'operations:sales' %}">Все заказы</a></header>
+<section class="kpi-grid" aria-label="Суммы заказа">
+<div class="kpi"><span class="label">Сумма</span><strong class="kpi-value">{{ order.total }} сом</strong></div>
+<div class="kpi"><span class="label">Оплачено</span><strong class="kpi-value">{{ paid }} сом</strong></div>
+{% if order.status == 'reserved' %}<div class="kpi"><span class="label">К оплате</span><strong class="kpi-value">{{ due }} сом</strong></div>{% endif %}
+{% if can_manage %}<div class="kpi"><span class="label">Себестоимость</span><strong class="kpi-value">{{ order.cost }} сом</strong></div>{% endif %}
+</section>
+<div class="split">
+<section class="panel"><div class="panel-body"><h2>Состав заказа</h2>
+{% if order.customer %}<p>Клиент: <a href="{% url 'customers:detail' order.customer.pk %}">{{ order.customer.name }}</a></p>{% endif %}
+{% if order.address %}<p>Адрес: {{ order.address }}</p>{% endif %}
+{% if order.note %}<p>Комментарий: {{ order.note }}</p>{% endif %}</div>
+<div class="table-wrap"><table><thead><tr><th scope="col">Позиция</th><th scope="col">Кол-во</th><th scope="col">Цена за ед.</th></tr></thead><tbody>
+{% for line in order.lines.all %}<tr><th scope="row">{{ line.name }}</th><td>{{ line.quantity }}</td><td class="numeric">{{ line.unit_price }} сом</td></tr>{% endfor %}</tbody></table></div></section>
+<section class="panel"><div class="panel-body"><h2>Оплата и выдача</h2>
+{% for payment in order.payments.all %}<p>{{ payment.get_method_display }}: {{ payment.amount }} сом{% if payment.refunded_at %} · возврат отмечен{% endif %}</p>{% empty %}<p class="muted">Оплат пока нет.</p>{% endfor %}
+{% if order.status == 'reserved' %}
+{% if due %}{% if not paid and not order.due_at and order.delivery == 'pickup' %}<form method="post" action="{% url 'operations:order_action' order.pk 'cash_sale' %}">{% csrf_token %}<button class="button" type="submit">Получили наличные и выдали заказ</button></form>{% endif %}<form method="post" action="{% url 'operations:order_action' order.pk 'pay' %}" class="form-stack">{% csrf_token %}{{ payment_form.as_p }}<button class="button" type="submit">Записать оплату</button><p class="muted">CRM только записывает оплату, деньги не переводятся.</p></form>
+{% else %}<form method="post" action="{% url 'operations:order_action' order.pk 'complete' %}">{% csrf_token %}<button class="button" type="submit">Отметить выдачу</button></form>{% endif %}
+<details class="entry-line"><summary>Отменить заказ</summary><form method="post" action="{% url 'operations:order_action' order.pk 'cancel' %}" class="form-stack">{% csrf_token %}{% if paid %}<input type="hidden" name="expected_refund" value="{{ paid|stringformat:'s' }}"><label><input type="checkbox" name="refunded" value="yes" required> Подтверждаю, что вернул клиенту {{ paid }} сом вне CRM</label>{% endif %}<button type="submit" class="button secondary">Подтвердить отмену</button></form></details>
+{% endif %}</div></section></div>
+{% endblock %}

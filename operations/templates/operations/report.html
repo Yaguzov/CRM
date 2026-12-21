@@ -1,0 +1,15 @@
+{% extends "base.html" %}{% block title %}Отчёт за день · Flower CRM{% endblock %}
+{% block content %}
+<header class="page-head"><div><p class="eyebrow">Итоги смены</p><h1>Отчёт за день</h1><p class="intro">Оплаты и возвраты учитываются в день операции по времени Бишкека.</p></div></header>
+<form class="search-bar" method="get"><label for="report-day">Дата</label><input id="report-day" type="date" name="date" value="{{ day }}"><button type="submit" class="button secondary">Показать</button></form>
+<section class="kpi-grid" aria-label="Итоги">
+<div class="kpi"><span class="label">Поступления за вычетом возвратов</span><strong class="kpi-value">{{ net }} сом</strong></div>
+<div class="kpi"><span class="label">Выдано заказов</span><strong class="kpi-value">{{ complete_count }}</strong></div>
+<div class="kpi"><span class="label">Списания и недостачи по закупочной цене</span><strong class="kpi-value">{{ losses }} сом</strong></div>
+<div class="kpi"><span class="label">Неоплаченные заказы сейчас: {{ unpaid_count }}</span><strong class="kpi-value">{{ unpaid_total }} сом</strong></div>
+</section>
+<section class="panel"><div class="panel-body"><h2>Способы оплаты</h2></div>
+<div class="table-wrap"><table><thead><tr><th scope="col">Способ</th><th scope="col">Принято</th><th scope="col">Возвращено</th><th scope="col">Итого</th></tr></thead><tbody>
+{% for label,incoming,outgoing,total in result %}<tr><th scope="row">{{ label }}</th><td class="numeric">{{ incoming }} сом</td><td class="numeric">{{ outgoing }} сом</td><td class="numeric">{{ total }} сом</td></tr>{% endfor %}
+</tbody></table></div></section>
+{% endblock %}

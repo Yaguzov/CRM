@@ -1,0 +1,18 @@
+{% extends "base.html" %}{% load static %}{% block title %}{{ title }} · Flower CRM{% endblock %}
+{% block content %}
+<header class="page-head"><div><p class="eyebrow">Рабочее место</p><h1>{{ title }}</h1></div><a class="button secondary" href="{% url back %}">Назад</a></header>
+<form method="post" class="form-stack">
+{% csrf_token %}
+<section class="panel"><div class="panel-body form-grid">{{ form.as_p }}
+{% if request.resolver_match.url_name == 'receipt' %}<p><a href="{% url 'operations:supplier' %}">Нет поставщика в списке? Добавить</a></p>{% endif %}</div></section>
+{% if lines %}
+<section class="panel" data-entry-list><div class="panel-body"><h2>Позиции</h2><p class="muted">Заполните нужные строки, остальные оставьте пустыми.</p>
+{{ lines.management_form }}{{ lines.non_form_errors }}
+{% for line in lines %}<fieldset class="form-grid entry-line" data-entry><legend>Позиция {{ forloop.counter }}</legend>{{ line.as_p }}</fieldset>{% endfor %}
+<button class="button secondary" type="button" data-entry-add hidden>Добавить позицию</button>
+</div></section>
+{% endif %}
+<div class="actions"><button class="button" type="submit">{% if request.resolver_match.url_name == 'order_new' %}Создать и зарезервировать{% else %}Сохранить{% endif %}</button></div>
+</form>
+{% if lines %}<script src="{% static 'entries.js' %}" defer></script>{% endif %}
+{% endblock %}
