@@ -4,21 +4,48 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#17392c">
   <title>{% block title %}Flower CRM{% endblock %}</title>
   <link rel="stylesheet" href="{% static 'crm.css' %}">
 </head>
 <body>
-<header>
+<a class="skip-link" href="#main">К содержимому</a>
+<header class="app-header">
   <div class="shell top">
-    <a class="brand" href="{% url 'catalog' %}">Flower CRM</a>
+    <a class="brand" href="{% url 'catalog' %}">
+      <span class="brand-mark" aria-hidden="true">
+        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 13c-4.4 0-7-2.4-7-6.5 3 0 5 .9 7 3.2 2-2.3 4-3.2 7-3.2 0 4.1-2.6 6.5-7 6.5Zm0 0v7m0-3.3c1.7-1.5 3-2 5-2m-5 3c-1.7-1.5-3-2-5-2M12 9.7c-1.4-2.1-1.1-4.4 0-6.2 1.1 1.8 1.4 4.1 0 6.2"/></svg>
+      </span>
+      <span>Flower <strong>CRM</strong></span>
+    </a>
     {% if user.is_authenticated %}
-      <nav aria-label="Аккаунт">
+      <nav class="work-nav" aria-label="Разделы">
+        <a href="{% url 'catalog' %}" {% if request.resolver_match.url_name == 'catalog' %}aria-current="page"{% endif %}>Каталог</a>
+        {% block workflow_nav %}
+          {% url 'operations:stock' as stock_url %}
+          {% if stock_url %}<a href="{{ stock_url }}" {% if request.path == stock_url %}aria-current="page"{% endif %}>Склад</a>{% endif %}
+          {% url 'operations:sales' as sales_url %}
+          {% if sales_url %}<a href="{{ sales_url }}" {% if request.path == sales_url %}aria-current="page"{% endif %}>Продажи</a>{% endif %}
+          {% url 'customers:list' as customers_url %}
+          {% if customers_url %}<a href="{{ customers_url }}" {% if request.resolver_match.namespace == 'customers' %}aria-current="page"{% endif %}>Клиенты</a>{% endif %}
+          {% url 'operations:report' as report_url %}
+          {% if report_url and user.can_manage_shop %}<a href="{{ report_url }}" {% if request.path == report_url %}aria-current="page"{% endif %}>Отчёт</a>{% endif %}
+        {% endblock %}
+      </nav>
+      <nav class="account-nav" aria-label="Аккаунт">
         {% if user.is_staff %}<a href="{% url 'admin:index' %}">Управление</a>{% endif %}
-        <form action="{% url 'logout' %}" method="post">{% csrf_token %}<button class="quiet">Выйти</button></form>
+        <form action="{% url 'logout' %}" method="post">{% csrf_token %}<button class="quiet" type="submit">Выйти</button></form>
       </nav>
     {% endif %}
   </div>
 </header>
-<main class="shell">{% block content %}{% endblock %}</main>
+<main class="shell workspace" id="main">
+  {% if messages %}
+    <ul class="notices" aria-label="Уведомления">
+      {% for message in messages %}<li class="notice {{ message.tags }}">{{ message }}</li>{% endfor %}
+    </ul>
+  {% endif %}
+  {% block content %}{% endblock %}
+</main>
 </body>
 </html>
