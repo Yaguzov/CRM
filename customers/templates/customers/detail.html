@@ -1,0 +1,20 @@
+{% extends 'base.html' %}
+{% block title %}Карточка клиента · Flower CRM{% endblock %}
+{% block content %}
+<p class="label"><a href="{% url 'customers:list' %}">Клиенты</a></p>
+<h1>{{ customer.name }}</h1>
+<p class="intro"><a href="tel:{{ customer.phone }}">{{ customer.phone }}</a></p>
+{% if customer.notes %}
+<h2>Заметка</h2>
+<p>{{ customer.notes|linebreaksbr }}</p>
+{% endif %}
+<p><a href="{% url 'customers:edit' customer.pk %}">Редактировать карточку</a></p>
+{% if has_sales %}
+<h2>Последние заказы</h2>
+<ul>
+  {% for order in recent_orders %}
+  <li>{% if order.get_absolute_url %}<a href="{{ order.get_absolute_url }}">Заказ №{{ order.pk }}</a>{% else %}Заказ №{{ order.pk }}{% endif %}{% if order.get_status_display %}: {{ order.get_status_display }}{% endif %}</li>
+  {% empty %}<li>Заказов пока нет.</li>{% endfor %}
+</ul>
+{% endif %}
+{% endblock %}

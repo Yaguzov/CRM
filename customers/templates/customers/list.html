@@ -1,0 +1,38 @@
+{% extends 'base.html' %}
+{% block title %}Клиенты · Flower CRM{% endblock %}
+{% block content %}
+<p class="label">Заказы</p>
+<h1>Клиенты</h1>
+<p class="intro">Контакты для предзаказов и история покупок.</p>
+<form class="filters" method="get">
+  <label>Поиск по имени или телефону
+    <input type="search" name="q" value="{{ search }}" maxlength="120" placeholder="Имя или номер">
+  </label>
+  <button type="submit">Найти</button>
+  <a href="{% url 'customers:create' %}">Добавить клиента</a>
+  {% if search %}<a href="{% url 'customers:list' %}">Сбросить поиск</a>{% endif %}
+</form>
+<div class="panel table-wrap">
+  <table>
+    <thead><tr><th scope="col">Имя</th><th scope="col">Телефон</th><th scope="col">Добавлен</th></tr></thead>
+    <tbody>
+      {% for customer in page_obj %}
+        <tr>
+          <td><a href="{% url 'customers:detail' customer.pk %}">{{ customer.name }}</a></td>
+          <td>{{ customer.phone }}</td>
+          <td>{{ customer.created_at|date:"d.m.Y" }}</td>
+        </tr>
+      {% empty %}
+        <tr><td colspan="3">{% if search %}Ничего не найдено.{% else %}Клиентов пока нет.{% endif %}</td></tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% if page_obj.has_other_pages %}
+<nav class="pages" aria-label="Страницы клиентов">
+  {% if page_obj.has_previous %}<a href="?q={{ search|urlencode }}&amp;page={{ page_obj.previous_page_number }}">Назад</a>{% endif %}
+  <span>Страница {{ page_obj.number }} из {{ page_obj.paginator.num_pages }}</span>
+  {% if page_obj.has_next %}<a href="?q={{ search|urlencode }}&amp;page={{ page_obj.next_page_number }}">Далее</a>{% endif %}
+</nav>
+{% endif %}
+{% endblock %}
