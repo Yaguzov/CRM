@@ -1,0 +1,12 @@
+{% extends 'base.html' %}
+{% block title %}{% if customer.pk %}Редактировать клиента{% else %}Новый клиент{% endif %} · Flower CRM{% endblock %}
+{% block content %}
+<p class="label"><a href="{% url 'customers:list' %}">Клиенты</a></p>
+<h1>{% if customer.pk %}Редактировать клиента{% else %}Новый клиент{% endif %}</h1>
+<form method="post" class="panel login">
+  {% csrf_token %}
+  {{ form.as_p }}
+  <button type="submit">Сохранить</button>
+  {% if customer.pk %}<a href="{% url 'customers:detail' customer.pk %}">Отмена</a>{% else %}<a href="{% url 'customers:list' %}">Отмена</a>{% endif %}
+</form>
+{% endblock %}

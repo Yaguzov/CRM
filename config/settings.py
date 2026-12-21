@@ -24,6 +24,8 @@ INSTALLED_APPS = [
     "rest_framework",
     "accounts",
     "inventory",
+    "operations",
+    "customers",
 ]
 MIDDLEWARE = [
     "django.middleware.security.SecurityMiddleware",

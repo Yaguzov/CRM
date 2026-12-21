@@ -1,0 +1,26 @@
+{% extends "base.html" %}{% block title %}Склад · Flower CRM{% endblock %}
+{% block content %}
+<header class="page-head"><div><p class="eyebrow">Запасы магазина</p><h1>Склад</h1><p class="intro">Доступный остаток не включает резерв заказов и просроченные партии.</p></div>
+{% if can_manage %}<div class="actions"><a class="button secondary" href="{% url 'operations:supplier' %}">Поставщик</a><a class="button" href="{% url 'operations:receipt' %}">Новый приход</a></div>{% endif %}</header>
+<section class="kpi-grid" aria-label="Состояние склада">
+<div class="kpi"><span class="label">Товары на исходе</span><strong class="kpi-value">{{ low }}</strong></div>
+<div class="kpi"><span class="label">Просроченные партии</span><strong class="kpi-value">{{ expired }}</strong></div>
+</section>
+<section class="panel"><div class="panel-body"><h2>Остатки по товарам</h2>
+<form class="search-bar" method="get"><label for="stock-q">Товар или артикул</label><input id="stock-q" name="q" value="{{ q }}"><button class="button" type="submit">Найти</button></form></div>
+<div class="table-wrap"><table><thead><tr><th scope="col">Товар</th><th scope="col">Артикул</th><th scope="col">Единица</th><th scope="col">Доступно</th></tr></thead><tbody>
+{% for product in products %}<tr><th scope="row">{{ product.name }}</th><td>{{ product.sku }}</td><td>{{ product.get_unit_display }}</td><td class="numeric">{{ product.available }}{% if product.low_stock_threshold and product.available <= product.low_stock_threshold %} <span class="pill">Мало</span>{% endif %}</td></tr>{% empty %}<tr><td colspan="4">Товары не найдены.</td></tr>{% endfor %}
+</tbody></table></div>
+{% include "operations/pagination.html" with items=products query=q status="" %}
+</section>
+<section class="panel"><div class="panel-body"><h2>Открытые партии</h2><p class="muted">Партии с ближайшим сроком годности показаны первыми. До 30 записей; уточни поиск по товару.</p></div>
+<div class="table-wrap"><table><thead><tr><th scope="col">Партия</th><th scope="col">Поставщик</th><th scope="col">Годен до</th><th scope="col">Остаток</th>{% if can_manage %}<th scope="col">Цена закупки</th><th scope="col">Операция</th>{% endif %}</tr></thead><tbody>
+{% for batch in batches %}<tr><th scope="row">#{{ batch.pk }} · {{ batch.product.name }}<br><small>{{ batch.arrived_on }}</small></th><td>{{ batch.supplier.name }}</td><td>{{ batch.expires_on|default_if_none:"—" }}{% if batch.expires_on and batch.expires_on < today %} <span class="pill">Просрочено</span>{% endif %}</td><td class="numeric">{{ batch.available }}</td>{% if can_manage %}<td class="numeric">{{ batch.unit_cost }} сом</td><td><a href="{% url 'operations:stock_change' batch.pk %}">Изменить остаток</a></td>{% endif %}</tr>
+{% empty %}<tr><td colspan="6">Нет открытых партий.</td></tr>{% endfor %}
+</tbody></table></div></section>
+<section class="panel"><div class="panel-body"><h2>Последние движения</h2></div>
+<div class="table-wrap"><table><thead><tr><th scope="col">Когда</th><th scope="col">Товар</th><th scope="col">Операция</th><th scope="col">Количество</th><th scope="col">Причина</th></tr></thead><tbody>
+{% for movement in movements %}<tr><td>{{ movement.created_at|date:"d.m H:i" }}</td><th scope="row">{{ movement.batch.product.name }}</th><td>{{ movement.get_kind_display }}</td><td class="numeric">{{ movement.quantity }}</td><td>{{ movement.reason|default:"—" }}</td></tr>
+{% empty %}<tr><td colspan="5">Движений пока нет.</td></tr>{% endfor %}
+</tbody></table></div></section>
+{% endblock %}

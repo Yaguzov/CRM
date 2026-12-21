@@ -1,0 +1,4 @@
+{% if items.has_other_pages %}<nav class="pagination panel-body" aria-label="Страницы результатов">
+{% if items.has_previous %}<a href="?page={{ items.previous_page_number }}&amp;q={{ query|urlencode }}&amp;status={{ status|urlencode }}">Назад</a>{% endif %}
+<span>{{ items.number }} из {{ items.paginator.num_pages }}</span>
+{% if items.has_next %}<a href="?page={{ items.next_page_number }}&amp;q={{ query|urlencode }}&amp;status={{ status|urlencode }}">Дальше</a>{% endif %}</nav>{% endif %}

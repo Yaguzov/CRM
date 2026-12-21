@@ -1,37 +1,52 @@
 {% extends "base.html" %}
 {% block title %}Каталог · Flower CRM{% endblock %}
 {% block content %}
-<p class="label">{{ user.store.name|default:"Кабинет магазина" }}</p>
-<h1>Каталог</h1>
-<p class="intro">Цветы и упаковка: артикулы, цены и единицы учёта.</p>
-<form class="filters" method="get">
-  <label>Поиск<input name="q" value="{{ search }}" maxlength="100" placeholder="Название или артикул"></label>
-  <label>Категория<select name="category">
-    <option value="">Все категории</option>
-    {% for category in categories %}
-      <option value="{{ category.pk }}" {% if category.pk|stringformat:"s" == selected_category %}selected{% endif %}>{{ category.name }}</option>
-    {% endfor %}
-  </select></label>
-  <button>Найти</button>
-  {% if search or selected_category %}<a href="{% url 'catalog' %}">Сбросить</a>{% endif %}
-</form>
-<section class="panel table-wrap">
-  <table aria-label="Товары">
-    <thead><tr><th scope="col">Товар</th><th scope="col">Артикул</th><th scope="col">Категория</th><th scope="col">Ед.</th><th scope="col">Цена, сом</th></tr></thead>
-    <tbody>
-    {% for product in page_obj %}
-      <tr><th scope="row">{{ product.name }}</th><td>{{ product.sku }}</td><td>{{ product.category.name }}</td><td>{{ product.get_unit_display }}</td><td>{{ product.sale_price }}</td></tr>
-    {% empty %}
-      <tr><td colspan="5">Нет товаров по выбранным условиям.</td></tr>
-    {% endfor %}
-    </tbody>
-  </table>
+<div class="page-head">
+  <p class="label">{{ user.store.name|default:"Кабинет магазина" }}</p>
+  <h1>Каталог</h1>
+  <p class="intro">Цветы и упаковка: артикулы, цены и единицы учёта.</p>
+</div>
+<section class="panel" aria-labelledby="products-title">
+  <div class="panel-body catalog-tools">
+    <div class="split">
+      <h2 id="products-title">Товары</h2>
+      <span class="pill">{{ page_obj.paginator.count }} поз.</span>
+    </div>
+    <form class="filters" method="get" role="search" aria-label="Поиск по каталогу">
+      <label>Поиск<input type="search" name="q" value="{{ search }}" maxlength="100" placeholder="Название или артикул"></label>
+      <label>Категория<select name="category">
+        <option value="">Все категории</option>
+        {% for category in categories %}
+          <option value="{{ category.pk }}" {% if category.pk|stringformat:"s" == selected_category %}selected{% endif %}>{{ category.name }}</option>
+        {% endfor %}
+      </select></label>
+      <div class="actions">
+        <button type="submit">Найти</button>
+        {% if search or selected_category %}<a class="button secondary" href="{% url 'catalog' %}">Сбросить</a>{% endif %}
+      </div>
+    </form>
+  </div>
+  <div class="table-wrap" tabindex="0" role="region" aria-labelledby="products-title">
+    <table>
+      <thead><tr><th scope="col">Товар</th><th scope="col">Артикул</th><th scope="col">Категория</th><th scope="col">Ед. учёта</th><th scope="col" class="numeric">Цена, сом</th></tr></thead>
+      <tbody>
+      {% for product in page_obj %}
+        <tr><th scope="row">{{ product.name }}</th><td class="sku">{{ product.sku }}</td><td>{{ product.category.name }}</td><td>{{ product.get_unit_display }}</td><td class="numeric price">{{ product.sale_price }}</td></tr>
+      {% empty %}
+        <tr><td class="empty-state" colspan="5">
+          {% if search or selected_category %}Нет товаров по выбранным условиям. Попробуйте другой запрос или категорию.
+          {% else %}В каталоге пока нет товаров. Их можно добавить через управление магазином.{% endif %}
+        </td></tr>
+      {% endfor %}
+      </tbody>
+    </table>
+  </div>
 </section>
 {% if page_obj.paginator.num_pages > 1 %}
 <nav class="pages" aria-label="Страницы каталога">
-  {% if page_obj.has_previous %}<a href="?q={{ search|urlencode }}&amp;category={{ selected_category|urlencode }}&amp;page={{ page_obj.previous_page_number }}">Назад</a>{% endif %}
-  <span>{{ page_obj.number }} из {{ page_obj.paginator.num_pages }}</span>
-  {% if page_obj.has_next %}<a href="?q={{ search|urlencode }}&amp;category={{ selected_category|urlencode }}&amp;page={{ page_obj.next_page_number }}">Дальше</a>{% endif %}
+  {% if page_obj.has_previous %}<a class="button secondary" href="?q={{ search|urlencode }}&amp;category={{ selected_category|urlencode }}&amp;page={{ page_obj.previous_page_number }}">Назад</a>{% endif %}
+  <span class="muted">{{ page_obj.number }} из {{ page_obj.paginator.num_pages }}</span>
+  {% if page_obj.has_next %}<a class="button secondary" href="?q={{ search|urlencode }}&amp;category={{ selected_category|urlencode }}&amp;page={{ page_obj.next_page_number }}">Дальше</a>{% endif %}
 </nav>
 {% endif %}
 {% endblock %}

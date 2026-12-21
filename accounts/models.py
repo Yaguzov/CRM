@@ -27,3 +27,7 @@ class User(AbstractUser):
     @property
     def can_use_catalog(self):
         return self.is_active and (self.is_superuser or self.store_id is not None)
+
+    @property
+    def can_manage_shop(self):
+        return self.can_use_catalog and (self.is_superuser or self.groups.filter(name="Менеджер каталога").exists())
