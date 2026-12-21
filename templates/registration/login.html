@@ -1,0 +1,15 @@
+{% extends "base.html" %}
+{% block title %}Вход · Flower CRM{% endblock %}
+{% block content %}
+<section class="panel login">
+  <span class="label">Кабинет магазина</span>
+  <h1>Вход</h1>
+  <p>Войдите под учётной записью сотрудника.</p>
+  <form method="post">
+    {% csrf_token %}
+    {{ form.as_p }}
+    <input type="hidden" name="next" value="{{ next }}">
+    <button>Войти</button>
+  </form>
+</section>
+{% endblock %}
