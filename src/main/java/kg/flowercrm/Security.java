@@ -30,6 +30,10 @@ class Security {
         }
     }
 
+    @Bean org.springframework.boot.web.servlet.ServletListenerRegistrationBean<org.springframework.web.util.HttpSessionMutexListener> sessionMutex() {
+        return new org.springframework.boot.web.servlet.ServletListenerRegistrationBean<>(new org.springframework.web.util.HttpSessionMutexListener());
+    }
+
     @Bean PasswordEncoder passwordEncoder() { return new BCryptPasswordEncoder(); }
 
     @Bean UserDetailsService users(StaffRepository staff) {
@@ -60,6 +64,7 @@ class Security {
             .requestMatchers("/", "/index.html", "/assets/**", "/favicon.svg", "/error", "/api/csrf").permitAll()
             .requestMatchers("/api/session/login").permitAll()
             .requestMatchers("/api/staff", "/api/staff/**", "/api/shop").hasRole("OWNER")
+            .requestMatchers("/api/catalog-ai", "/api/catalog-ai/**").hasAnyRole("OWNER", "MANAGER")
             .requestMatchers(HttpMethod.GET, "/api/report").hasAnyRole("OWNER", "MANAGER")
             .requestMatchers(HttpMethod.POST, "/api/categories", "/api/products", "/api/suppliers", "/api/batches", "/api/batches/**", "/api/recipes").hasAnyRole("OWNER", "MANAGER")
             .requestMatchers(HttpMethod.PUT, "/api/categories/**", "/api/products/**", "/api/recipes/**").hasAnyRole("OWNER", "MANAGER")

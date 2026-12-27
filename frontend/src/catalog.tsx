@@ -1,12 +1,15 @@
 import {useState} from 'react';
 import {api} from './api';
+import {CatalogAiChat} from './catalog-ai';
 import {money,params} from './helpers';
 import {Box,Form,Label,Load,Options,Pager,Search,Table,num,str,useData,type Ref,type Product} from './ui';
 export function Catalog({manager,version,refresh}:{manager:boolean;version:number;refresh:()=>void}){
+  const [chat,setChat]=useState(false);
   const [q,setQ]=useState(''),[page,setPage]=useState(0),[edit,setEdit]=useState<Product|true>(),[category,setCategory]=useState<Ref|true>();
   const p=useData<Product[]>('/products'+params({q,page}),version), c=useData<Ref[]>('/categories',version);
   const item=edit===true?undefined:edit, cat=category===true?undefined:category;
-  return <><div className="toolbar"><Search q={q} set={v=>{setQ(v);setPage(0)}} placeholder="Название или артикул"/>{manager&&<><button onClick={()=>setEdit(edit?undefined:true)}>Новый товар</button><button className="secondary" onClick={()=>setCategory(category?undefined:true)}>Категории</button></>}</div>
+  return <><div className="toolbar"><Search q={q} set={v=>{setQ(v);setPage(0)}} placeholder="Название или артикул"/>{manager&&<><button onClick={()=>setEdit(edit?undefined:true)}>Новый товар</button><button className="secondary" onClick={()=>setCategory(category?undefined:true)}>Категории</button><button className="secondary" aria-expanded={chat} onClick={()=>setChat(!chat)}>{chat?'Закрыть чат':'Чат с ИИ'}</button></>}</div>
+    {manager&&chat&&<CatalogAiChat refresh={refresh}/>}
     {category&&<Box title="Категории"><div className="chips">{c.data?.map(v=><button key={v.id} className="secondary" onClick={()=>setCategory(v)}>{v.name}</button>)}<button className="secondary" onClick={()=>setCategory(true)}>Добавить</button></div><Form key={cat?.id??0} onDone={()=>setCategory(undefined)} dispatch={refresh}
       action={f=>api('/categories'+(cat?'/'+cat.id:''),{name:str(f,'name')},cat?'PUT':'POST')}><Label title={cat?'Новое название':'Название категории'}><input name="name" required maxLength={100} defaultValue={cat?.name}/></Label></Form></Box>}
     {edit&&<Box title={item?'Редактирование товара':'Новый товар'}><Form key={item?.id??0} onDone={()=>setEdit(undefined)} dispatch={refresh}

@@ -27,6 +27,8 @@ services:
       CRM_OWNER_USER: ${CRM_OWNER_USER:-}
       CRM_OWNER_PASSWORD: ${CRM_OWNER_PASSWORD:-}
       CRM_SECURE_COOKIE: ${CRM_SECURE_COOKIE:-false}
+      CRM_AI_API_KEY: ${CRM_AI_API_KEY:-}
+      CRM_AI_MODEL: ${CRM_AI_MODEL:-gpt-4.1-mini}
     ports:
       - "127.0.0.1:8080:8080"
 volumes:

@@ -6,3 +6,10 @@ databaseChangeLog:
         - sqlFile:
             path: 001-schema.sql
             relativeToChangelogFile: true
+  - changeSet:
+      id: 002-catalog-ai
+      author: flower-crm
+      changes:
+        - sqlFile:
+            path: 002-catalog-ai.sql
+            relativeToChangelogFile: true
