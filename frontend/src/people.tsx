@@ -18,7 +18,7 @@ export function Customers({id,version,refresh}:{id?:number;version:number;refres
     return <><a href="#/customers" className="back">← Все клиенты</a><Load {...customer}/>{c&&<>
       <Box title={c.name} aside={<button className="secondary" onClick={()=>setEdit(!edit)}>Изменить</button>}><p><a href={'tel:'+c.phone}>{c.phone}</a></p>{c.notes&&<p className="pre">{c.notes}</p>}</Box>
       {edit&&form(id)}
-      <Box title="История заказов"><Table heads={['Заказ','Создан','Выдача','Сумма','Статус']} rows={c.orders.slice(0,25).map(o=>[<a href={'#/sales/'+o.id}>#{o.id}</a>,dateTime(o.created_at),dateTime(o.due_at),money(o.total),status[o.status]])}/><Pager page={history} set={setHistory} more={c.orders.length>25}/></Box>
+      <Box title="История заказов"><Table heads={['Заказ','Создан','Выдача','Сумма','Статус']} rows={c.orders.slice(0,25).map(o=>[<a href={'#/sales/'+o.id}>#{o.id}</a>,<span className="nowrap">{dateTime(o.created_at)}</span>,<span className="nowrap">{dateTime(o.due_at)}</span>,money(o.total),status[o.status]])}/><Pager page={history} set={setHistory} more={c.orders.length>25}/></Box>
     </>}</>;
   }
   return <><div className="toolbar"><Search q={q} set={v=>{setQ(v);setPage(0)}} placeholder="Имя или телефон"/><button onClick={()=>setEdit(!edit)}>Новый клиент</button></div>

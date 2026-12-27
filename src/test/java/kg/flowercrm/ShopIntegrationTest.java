@@ -179,7 +179,8 @@ class ShopIntegrationTest {
         receive(1,null,UUID.randomUUID());
         var employee=new Staff();employee.username="cashier";employee.role=Staff.Role.EMPLOYEE;employee.passwordHash=encoder.encode("only-for-tests-123");staff.save(employee);
         http.perform(get("/api/batches").with(user("cashier").roles("EMPLOYEE"))).andExpect(status().isOk()).andExpect(jsonPath("$[0].unit_cost").doesNotExist());
-        http.perform(get("/api/batches").with(user("owner").roles("OWNER"))).andExpect(status().isOk()).andExpect(jsonPath("$[0].unit_cost").value(45));
+        http.perform(get("/api/batches").with(user("owner").roles("OWNER"))).andExpect(status().isOk()).andExpect(jsonPath("$[0].unit_cost").value(45))
+            .andExpect(jsonPath("$[0].arrived_on").value(Database.today().toString()));
         http.perform(get("/api/report").with(user("cashier").roles("EMPLOYEE"))).andExpect(status().isForbidden());
         http.perform(get("/api/staff").with(user("cashier").roles("EMPLOYEE"))).andExpect(status().isForbidden());
         http.perform(post("/api/batches").with(user("cashier").roles("EMPLOYEE")).with(csrf()).contentType("application/json").content("{}")).andExpect(status().isForbidden());

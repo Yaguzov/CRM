@@ -12,7 +12,15 @@ class Database {
     private final JdbcTemplate jdbc;
     Database(JdbcTemplate jdbc) { this.jdbc = jdbc; }
     void lockShop() { jdbc.queryForObject("select id from shops where id=1 for update",Integer.class); }
-    List<Map<String,Object>> all(String sql,Object... args) { return jdbc.queryForList(sql,args); }
+    List<Map<String,Object>> all(String sql,Object... args) {
+        var rows=jdbc.queryForList(sql,args);
+        for(var row:rows) row.replaceAll((key,value)->{
+            if(value instanceof java.sql.Date date) return date.toLocalDate();
+            if(value instanceof java.sql.Timestamp time) return time.toInstant();
+            return value;
+        });
+        return rows;
+    }
     Optional<Map<String,Object>> first(String sql,Object... args) { return all(sql,args).stream().findFirst(); }
     Map<String,Object> one(String sql,Object... args) { return first(sql,args).orElseThrow(Inputs::missing); }
     long insert(String sql,Object... args) { return jdbc.queryForObject(sql+" returning id",Long.class,args); }
