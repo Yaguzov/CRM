@@ -1,0 +1,8 @@
+databaseChangeLog:
+  - changeSet:
+      id: 001-flower-crm
+      author: flower-crm
+      changes:
+        - sqlFile:
+            path: 001-schema.sql
+            relativeToChangelogFile: true
