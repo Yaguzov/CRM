@@ -37,6 +37,7 @@ class Catalog {
 
     @Transactional
     long saveCategory(Long id, Category input) {
+        db.lockShop();
         var name=required(input.name(),100,"Укажите название категории.");
         if(id==null) return db.insert("insert into categories(name) values(?)",name);
         db.update("update categories set name=? where id=?",name,id);
