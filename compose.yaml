@@ -1,15 +1,33 @@
 services:
   db:
-    image: postgres:17
-    env_file: .env
+    image: postgres:18-alpine
+    environment:
+      POSTGRES_DB: flower
+      POSTGRES_USER: flower
+      POSTGRES_PASSWORD: ${CRM_DB_PASSWORD:?set CRM_DB_PASSWORD}
     ports:
-      - "127.0.0.1:${POSTGRES_PORT:-5432}:5432"
+      - "127.0.0.1:5432:5432"
     volumes:
-      - flower_db:/var/lib/postgresql/data
+      - flower_pg18:/var/lib/postgresql
     healthcheck:
-      test: ["CMD-SHELL", "pg_isready -U $$POSTGRES_USER -d $$POSTGRES_DB"]
+      test: ["CMD-SHELL", "pg_isready -U flower -d flower"]
       interval: 5s
-      timeout: 5s
-      retries: 10
+      timeout: 3s
+      retries: 12
+  app:
+    build: .
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      CRM_BIND: "0.0.0.0"
+      CRM_DB_URL: "jdbc:postgresql://db:5432/flower"
+      CRM_DB_USER: flower
+      CRM_DB_PASSWORD: ${CRM_DB_PASSWORD:?set CRM_DB_PASSWORD}
+      CRM_OWNER_USER: ${CRM_OWNER_USER:-}
+      CRM_OWNER_PASSWORD: ${CRM_OWNER_PASSWORD:-}
+      CRM_SECURE_COOKIE: ${CRM_SECURE_COOKIE:-false}
+    ports:
+      - "127.0.0.1:8080:8080"
 volumes:
-  flower_db:
+  flower_pg18:

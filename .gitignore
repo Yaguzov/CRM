@@ -1,9 +1,9 @@
-.venv/
-__pycache__/
-*.py[cod]
+/target/
+/frontend/node_modules/
+/frontend/dist/
+/src/main/resources/static/
 .env
-db.sqlite3
-staticfiles/
-.coverage
-.pytest_cache/
+*.sqlite3
+__pycache__/
+.venv/
 .DS_Store

@@ -1,37 +1,46 @@
-name: Django checks
+name: CRM checks
 on:
-  push:
   pull_request:
+  push:
+    branches: [main]
 permissions:
   contents: read
 jobs:
-  django:
+  backend:
     runs-on: ubuntu-latest
     services:
       postgres:
-        image: postgres:17
+        image: postgres:18-alpine
         env:
-          POSTGRES_DB: flower_crm
-          POSTGRES_USER: flower_crm
-          POSTGRES_PASSWORD: ci-test-password
-        ports:
-          - 5432:5432
-        options: >-
-          --health-cmd "pg_isready -U flower_crm -d flower_crm"
-          --health-interval 5s --health-timeout 5s --health-retries 10
+          POSTGRES_DB: flower_test
+          POSTGRES_USER: flower
+          POSTGRES_PASSWORD: ci-tests-only
+        ports: ["5432:5432"]
+        options: --health-cmd "pg_isready -U flower -d flower_test" --health-interval 5s --health-timeout 5s --health-retries 10
     env:
-      DJANGO_DEBUG: 1
-      POSTGRES_HOST: 127.0.0.1
-      POSTGRES_DB: flower_crm
-      POSTGRES_USER: flower_crm
-      POSTGRES_PASSWORD: ci-test-password
+      CRM_TEST_DB_URL: jdbc:postgresql://localhost:5432/flower_test
+      CRM_DB_USER: flower
+      CRM_DB_PASSWORD: ci-tests-only
     steps:
-      - uses: actions/checkout@v6
-      - uses: actions/setup-python@v6
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
         with:
-          python-version: "3.12"
-          cache: pip
-      - run: pip install -r requirements.txt
-      - run: python manage.py check
-      - run: python manage.py makemigrations --check --dry-run
-      - run: python manage.py test
+          distribution: corretto
+          java-version: "17"
+          cache: maven
+      - run: mvn -B verify
+  frontend:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: frontend
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "24.22.1"
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+      - run: npm ci
+      - run: npm test
+      - run: npm run build
